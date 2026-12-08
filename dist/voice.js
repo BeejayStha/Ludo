@@ -510,5 +510,7 @@ export function createVoice() {
     }
   });
   renderControls();
-  return { update, stop };
+  return { update, stop 
+    
+  };
 }
