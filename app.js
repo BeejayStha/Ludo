@@ -189,8 +189,15 @@ async function accept(r,live){
   }else await apply(prior,r.game,catchUp);
  }else{$('notice').textContent='';}
 }
+// Poll fast while waiting for another player's move; relax when it is my turn
+// (my own actions come back immediately in the response).
+function syncDelay(){
+ const g=room?.game;
+ if(g&&g.winner===null&&room.me!==g.player&&!g.players?.[g.player]?.bot)return 400;
+ return g&&g.winner===null?900:1200;
+}
 function schedule(){
- clearTimeout(timer);if(mode==='online'&&onlineCode)timer=setTimeout(()=>issue('sync'),document.hidden?5000:950);
+ clearTimeout(timer);if(mode==='online'&&onlineCode)timer=setTimeout(()=>issue('sync'),document.hidden?5000:syncDelay());
 }
 async function issue(op,fields={}){
  if(flight){
