@@ -1,0 +1,5 @@
+project_id = "ludo-club"
+[auth]
+enable_anonymous_sign_ins = true
+[functions.rooms]
+verify_jwt = false

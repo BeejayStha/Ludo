@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Ludo Club</title>
+    <link rel="stylesheet" href="./style.css" />
+    <meta name="theme-color" content="#104989" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+  </head>
+  <body>
+    <main>
+      
+      <header>
+        <h1>Ludo Club</h1>
+        <nav id="gameNav"><button id="scoreButton">Score</button> <button id="pause" aria-label="Pause game">Pause</button></nav>
+      </header>
+      <section id="home" class="card"><div class="homeBoard" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <h2>Play Ludo</h2><button id="friends"><strong>Play with Friends</strong><small>Private room · 2–4 players</small></button>
+        <button id="bots"><strong>Play vs Bot</strong><small>Offline · Easy or Smart</small></button>
+        <button id="pass"><strong>Pass &amp; Play</strong><small>Share one device</small></button></section>
+      <section id="setup" class="card" hidden><h2 id="setupTitle">Pass &amp; Play</h2><label id="difficulty" hidden>Bot level <select id="level"><option value="easy">Easy</option><option value="smart">Smart</option></select></label><label>Players <select id="count"><option>2</option><option>3</option><option selected>4</option></select></label><div id="fields"></div><label>Coins per capture <input id="rate" type="number" min="0" max="1000000" step="1" value="10"></label><p id="setupRules" class="rules-summary"></p><div class="actions"><button id="play">Start match</button><button class="backHome">Back</button></div></section>
+      <section id="online" class="card" hidden>
+        <div id="door"><h2>Private room</h2><label>Your name <input id="nickname" maxlength="24" value="Player"></label><label>Room code <input id="code" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="6 characters"></label><div class="actions"><button id="join">Join room</button><button id="create">Create room</button></div></div>
+        <div id="lobby" hidden><h2>Room <span id="roomCode"></span></h2><button id="invite">Copy invite link</button><input id="inviteFallback" aria-label="Invite link" readonly hidden><ul id="roster"></ul><label>Coins per capture <input id="roomRate" type="number" min="0" max="1000000" value="10"></label><p id="roomRules" class="rules-summary">Default match rules are active.</p><div id="botSeats"><label>Bot level <select id="roomLevel"><option value="easy">Easy</option><option value="smart">Smart</option></select></label><button id="addBot">Add bot</button> <button id="removeBot">Remove bot</button></div><p id="lobbyHint"></p><button id="startRoom">Start match</button></div>
+        <button id="leaveRoom">Back to home</button>
+      </section>
+      <p id="notice" role="status"></p>
+      <div class="game" hidden>
+        <div class="table">
+          <div class="seat s0">
+            <span
+              class="portrait portrait-position-1"
+            ></span
+            ><span>Rob <small>· Blue</small></span>
+          </div>
+          <div class="seat s1">
+            <span
+              class="portrait portrait-position-2"
+            ></span
+            ><span>Bob <small>· Yellow</small></span>
+          </div>
+          <div class="seat s2">
+            <span
+              class="portrait portrait-position-3"
+            ></span
+            ><span>Min <small>· Green</small></span>
+          </div>
+          <div class="seat s3">
+            <span
+              class="portrait portrait-position-4"
+            ></span
+            ><span>Xasxa <small>· Red</small></span>
+          </div>
+          <div id="board" aria-label="Ludo board"></div>
+        </div>
+        <div id="controls">
+          <strong id="roller">Rob</strong
+          ><button id="roll"><span id="action">Roll die</span></button>
+          <div id="turnClock" class="turn-clock" hidden><div class="turn-clock-top"><span>Time remaining</span><strong id="turnTime">30s</strong></div><div class="turn-progress-track"><i id="turnProgress"></i></div></div>
+          <div class="roll-info">
+            <strong id="turn"></strong>
+            <div id="result" aria-live="polite"></div>
+          </div>
+          <div class="reaction-dock"><button id="smile" aria-label="Quick reactions" aria-expanded="false">☺</button><div id="emojiTray" hidden></div></div><p id="status" role="status"></p>
+        </div>
+      </div>
+      <section id="voicePanel" class="voice-panel" hidden aria-label="Room voice chat">
+        <div class="voice-heading"><strong>Voice chat</strong><span id="voiceStatus" role="status">Off · microphone private</span><button id="voiceJoin" type="button">Join voice</button></div>
+        <div id="voiceControls" hidden>
+          <div id="voiceRoster" class="voice-roster"></div>
+          <div class="voice-actions"><button id="voiceMic" type="button" aria-pressed="false">Unmute mic</button><button id="voiceSpeaker" type="button" aria-pressed="true">Speaker on</button><button id="voiceLeave" type="button">Leave voice</button></div>
+          <div class="voice-options"><label><input id="voicePTT" type="checkbox"> Push to talk</label><button id="voiceTalk" type="button" hidden>Hold to talk</button><label>Voice volume <input id="voiceVolume" type="range" min="0" max="100" value="100"></label></div>
+          <button id="voiceUnlock" type="button" hidden>Tap to hear players</button>
+          <small>Voice is live, not recorded. Direct connections only; some networks may block audio.</small>
+        </div>
+        <div id="voiceAudio" hidden></div>
+      </section>
+    </main>
+    <dialog id="menu">
+      <h2 id="menuTitle">Game paused</h2>
+      <p>
+        Roll a six to enter. Get bonus rolls on sixes, captures and reaching home. Three consecutive sixes forfeit the turn. Stars are safe, same-color stacks are protected, and opponents may share them. Bring all four pawns home by exact count to win. Each turn has 30 seconds; automatic play takes over when time expires.
+      </p>
+      <button id="soundToggle"></button> <button id="resume">Resume</button><button id="reset">Home</button><p id="roomInfo"></p>
+    </dialog>
+    <dialog id="scoreSheet"><h2 id="scoreTitle">Score</h2><div id="stats"></div><div class="actions"><button id="closeScore">Close</button><button id="rematch" hidden>Rematch</button></div></dialog>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

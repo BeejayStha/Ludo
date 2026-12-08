@@ -1,0 +1,21 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {request} from '../supabase/functions/_shared/rooms.js';
+const id=()=>crypto.randomUUID();
+test('room voice membership, directed signaling, replay, mute, leave and expiration',async()=>{
+ const rows=new Map();const store={async insert(r){rows.set(r.code,structuredClone(r));return true;},async read(c){return structuredClone(rows.get(c));},async write(r,v){if(rows.get(r.code).version!==v)return false;rows.set(r.code,structuredClone(r));return true;}};
+ let now=100000;const created=await request(store,'a',{op:'create',name:'A',rate:10},now);const code=created.code;
+ const cmd=(uid,op,fields={})=>request(store,uid,{op,code,id:id(),...fields},now);
+ await cmd('b','join',{name:'B'});await cmd('c','join',{name:'C'});await cmd('d','join',{name:'D'});
+ const a=id(),b=id(),c=id(),d=id();await assert.rejects(cmd('outsider','voiceJoin',{session:id()}),{status:403});
+ for(const [uid,session] of [['a',a],['b',b],['c',c],['d',d]])await cmd(uid,'voiceJoin',{session});
+ const signal={id:id(),to:b,kind:'offer',data:JSON.stringify({type:'offer',sdp:'test'})};
+ const send=()=>cmd('a','voiceSync',{session:a,muted:false,sends:[signal]});await send();await send();
+ const inbox=await cmd('b','voiceSync',{session:b});assert.equal(inbox.members.length,4);assert.equal(inbox.members.find(m=>m.session===a).muted,false);assert.equal(inbox.messages.length,1);assert.equal(inbox.messages[0].from,a);assert.equal(inbox.members[0].uid,undefined);
+ assert.deepEqual((await cmd('c','voiceSync',{session:c})).messages,[]);assert.deepEqual((await cmd('d','voiceSync',{session:d})).messages,[]);assert.equal((await cmd('a','sync')).voice,undefined);
+ await cmd('b','voiceSync',{session:b,ack:[signal.id]});await send();assert.deepEqual((await cmd('b','voiceSync',{session:b})).messages,[]);
+ await assert.rejects(cmd('c','voiceSync',{session:b}),{status:409});await assert.rejects(cmd('a','voiceSync',{session:a,sends:[{...signal,id:id(),kind:'bad'}]}),{status:400});
+ const fresh=id();await cmd('b','voiceJoin',{session:fresh});await cmd('b','voiceLeave',{session:b});assert((await cmd('a','voiceSync',{session:a})).members.some(m=>m.session===fresh));
+ await cmd('b','voiceLeave',{session:fresh});assert(!(await cmd('a','voiceSync',{session:a})).members.some(m=>m.session===fresh));
+ const game=(await cmd('a','start')).game;const v=await cmd('a','voiceSync',{session:a,muted:true});assert.equal(v.members.find(m=>m.session===a).muted,true);assert.deepEqual((await cmd('a','sync')).game,game);
+ now+=23000;await assert.rejects(cmd('a','voiceSync',{session:a}),{status:409});const next=await cmd('a','voiceJoin',{session:id()});assert.equal(next.members.length,1);assert.deepEqual(next.messages,[]);
+});
