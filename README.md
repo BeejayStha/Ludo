@@ -93,3 +93,4 @@ The automated test suite does not replace a real-device test. After deployment, 
 ## Existing audio and voice
 
 The `sounds/` folder and `audio.js`, `feedback.js`, and `voice.js` are preserved. Voice remains optional and opt-in. It uses the existing WebRTC mesh and authenticated room signaling; it is not recorded or stored. Direct peer connections may fail on some restrictive networks because this project intentionally does not include a paid TURN relay. The nine locally bundled WAV effects remain available offline after the new PWA cache has installed.
+# Ludo
