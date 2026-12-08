@@ -18,7 +18,9 @@ async function jsonPost(endpoint, body, headers = {}) {
     data = await res.json();
   } catch {
     throw Error(
-      "Start the local server or configure Supabase for private rooms.",
+      url
+        ? "Supabase rooms are not reachable. Deploy the 'rooms' function and check the project URL."
+        : "Online rooms are not configured. Build the site with SUPABASE_URL and SUPABASE_PUBLIC_KEY, or run npm start locally.",
     );
   }
   if (!res.ok) {

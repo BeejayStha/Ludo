@@ -1,3 +1,2 @@
-// Public values for deployed Supabase rooms. Leave blank for npm start locally.
-export const SUPABASE_URL = "";
-export const SUPABASE_PUBLIC_KEY = "";
+export const SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co";
+export const SUPABASE_PUBLIC_KEY = "sb_publishable_xxxxxxxxxxxxxxxx";

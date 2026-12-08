@@ -3,6 +3,15 @@ import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 
 const root = new URL("./", import.meta.url);
+
+// Load .env (if present) without overriding variables already set, e.g. by Cloudflare.
+try {
+  for (const line of (await readFile(new URL(".env", root), "utf8")).split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
+    if (m && !(m[1] in process.env)) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
+  }
+} catch {}
+
 const worker = await readFile(new URL("sw.js", root), "utf8");
 const assetMatch = worker.match(/const\s+assets\s*=\s*(\[[\s\S]*?\]);/);
 
@@ -53,4 +62,8 @@ await writeFile(
   "dist/sw.js",
   worker.replace("multiplayer-rules-1", "multiplayer-" + version),
 );
-console.log("Static PWA ready in dist/");
+console.log(
+  url
+    ? "Static PWA ready in dist/ (online rooms -> " + url + ")"
+    : "WARNING: built WITHOUT Supabase settings. Private rooms will not work on a deployed site.",
+);
