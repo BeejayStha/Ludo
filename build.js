@@ -1,33 +1,56 @@
-import {mkdir, readFile, writeFile} from 'node:fs/promises';
-import {createHash} from 'node:crypto';
-import {dirname, join} from 'node:path';
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { dirname, join } from "node:path";
 
-const root = new URL('./', import.meta.url);
-const worker = await readFile(new URL('sw.js', root), 'utf8');
-const assetList = worker.match(/const assets=(\[[^;]+\]);/)[1];
-const assets = JSON.parse(assetList.replaceAll("'", '"'));
-const hash = createHash('sha256');
-const url = process.env.SUPABASE_URL?.replace(/\/+$/, '');
+const root = new URL("./", import.meta.url);
+const worker = await readFile(new URL("sw.js", root), "utf8");
+const assetMatch = worker.match(/const\s+assets\s*=\s*(\[[\s\S]*?\]);/);
+
+if (!assetMatch) {
+  throw new Error(
+    "Could not find the assets array in the generated service worker. Check the worker file format.",
+  );
+}
+
+const assetList = assetMatch[1];
+const assets = JSON.parse(
+  assetList.replaceAll("'", '"').replace(/,\s*]/g, ']')
+);
+const hash = createHash("sha256");
+const url = process.env.SUPABASE_URL?.replace(/\/+$/, "");
 const key = process.env.SUPABASE_PUBLIC_KEY;
-if (Boolean(url) !== Boolean(key)) throw Error('Provide both Supabase public settings.');
-if (key && !key.startsWith('sb_publishable_')) {
+if (Boolean(url) !== Boolean(key))
+  throw Error("Provide both Supabase public settings.");
+if (key && !key.startsWith("sb_publishable_")) {
   let role;
-  try { role = JSON.parse(Buffer.from(key.split('.')[1], 'base64url')).role; } catch {}
-  if (role !== 'anon') throw Error('Use a publishable key or legacy anon key for the frontend.');
+  try {
+    role = JSON.parse(Buffer.from(key.split(".")[1], "base64url")).role;
+  } catch {}
+  if (role !== "anon")
+    throw Error("Use a publishable key or legacy anon key for the frontend.");
 }
 
 for (const file of assets) {
   let bytes = await readFile(new URL(file, root));
-  if (file === 'config.js' && url) {
-    if (new URL(url).protocol !== 'https:') throw Error('Use your HTTPS Supabase project URL.');
-    bytes = Buffer.from('export const SUPABASE_URL = ' + JSON.stringify(url) +
-      ';\nexport const SUPABASE_PUBLIC_KEY = ' + JSON.stringify(key) + ';\n');
+  if (file === "config.js" && url) {
+    if (new URL(url).protocol !== "https:")
+      throw Error("Use your HTTPS Supabase project URL.");
+    bytes = Buffer.from(
+      "export const SUPABASE_URL = " +
+        JSON.stringify(url) +
+        ";\nexport const SUPABASE_PUBLIC_KEY = " +
+        JSON.stringify(key) +
+        ";\n",
+    );
   }
-  const destination = join('dist', file);
-  await mkdir(dirname(destination), {recursive:true});
+  const destination = join("dist", file);
+  await mkdir(dirname(destination), { recursive: true });
   await writeFile(destination, bytes);
   hash.update(file).update(bytes);
 }
-const version = hash.digest('hex').slice(0, 14);
-await writeFile('dist/sw.js', worker.replace('multiplayer-rules-1', 'multiplayer-' + version));
-console.log('Static PWA ready in dist/');
+const version = hash.digest("hex").slice(0, 14);
+await writeFile(
+  "dist/sw.js",
+  worker.replace("multiplayer-rules-1", "multiplayer-" + version),
+);
+console.log("Static PWA ready in dist/");
