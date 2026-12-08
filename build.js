@@ -26,6 +26,11 @@ const assets = JSON.parse(
   assetList.replaceAll("'", '"').replace(/,\s*]/g, ']')
 );
 const hash = createHash("sha256");
+// Optional: TURN_URLS="turn:host:80,turns:host:443?transport=tcp" TURN_USERNAME=... TURN_CREDENTIAL=...
+const turnUrls = (process.env.TURN_URLS || "").split(",").map((u) => u.trim()).filter(Boolean);
+const turn = turnUrls.length
+  ? [{ urls: turnUrls, username: process.env.TURN_USERNAME || "", credential: process.env.TURN_CREDENTIAL || "" }]
+  : [];
 const url = process.env.SUPABASE_URL?.replace(/\/+$/, "");
 const key = process.env.SUPABASE_PUBLIC_KEY;
 if (Boolean(url) !== Boolean(key))
@@ -41,14 +46,16 @@ if (key && !key.startsWith("sb_publishable_")) {
 
 for (const file of assets) {
   let bytes = await readFile(new URL(file, root));
-  if (file === "config.js" && url) {
-    if (new URL(url).protocol !== "https:")
+  if (file === "config.js" && (url || turn.length)) {
+    if (url && new URL(url).protocol !== "https:")
       throw Error("Use your HTTPS Supabase project URL.");
     bytes = Buffer.from(
       "export const SUPABASE_URL = " +
-        JSON.stringify(url) +
+        JSON.stringify(url || "") +
         ";\nexport const SUPABASE_PUBLIC_KEY = " +
-        JSON.stringify(key) +
+        JSON.stringify(key || "") +
+        ";\nexport const TURN_SERVERS = " +
+        JSON.stringify(turn) +
         ";\n",
     );
   }

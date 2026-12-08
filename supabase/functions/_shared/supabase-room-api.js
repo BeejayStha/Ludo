@@ -12,6 +12,21 @@ export function roomAPI(base, key, send = fetch) {
     'Access-Control-Allow-Methods':'POST, OPTIONS'
   };
 
+  // Remember tokens Supabase Auth already validated for 60s so most requests
+  // skip the extra /auth/v1/user round trip.
+  const known = new Map();
+  async function userId(authorization) {
+    const hit = known.get(authorization);
+    if (hit && hit.until > Date.now()) return hit.id;
+    known.delete(authorization);
+    const user = await send(base + '/auth/v1/user', {headers:{apikey:key, Authorization:authorization}});
+    if (!user.ok) return null;
+    const {id} = await user.json();
+    if (known.size > 500) known.clear();
+    known.set(authorization, {id, until:Date.now() + 60000});
+    return id;
+  }
+
   async function checked(response) {
     if (!response.ok) throw Error('Room storage unavailable.');
     return response;
@@ -49,9 +64,8 @@ export function roomAPI(base, key, send = fetch) {
     try {
       const authorization = req.headers.get('Authorization');
       if (!authorization?.startsWith('Bearer ')) return reply({error:'Sign in required.'}, 401);
-      const user = await send(base + '/auth/v1/user', {headers:{apikey:key, Authorization:authorization}});
-      if (!user.ok) return reply({error:'Session expired.'}, 401);
-      const {id} = await user.json();
+      const id = await userId(authorization);
+      if (!id) return reply({error:'Session expired.'}, 401);
       let command;
       try { const body=await req.text();if(body.length>90000)return reply({error:'Too large.'},413);command=JSON.parse(body); } catch { return reply({error:'Invalid JSON.'}, 400); }
       if (!command || typeof command !== 'object') return reply({error:'Invalid command.'}, 400);

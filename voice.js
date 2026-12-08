@@ -1,8 +1,10 @@
 import { rpc } from "./online.js";
+import { TURN_SERVERS } from "./config.js";
 const $ = (id) => document.getElementById(id);
 const STUN = [
   { urls: "stun:stun.l.google.com:19302" },
   { urls: "stun:stun1.l.google.com:19302" },
+  ...TURN_SERVERS,
 ];
 const colors = ["#2779c6", "#d7a61c", "#249b50", "#d94747"];
 export function createVoice() {

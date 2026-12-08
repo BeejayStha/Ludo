@@ -1,2 +1,5 @@
-export const SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co";
-export const SUPABASE_PUBLIC_KEY = "sb_publishable_xxxxxxxxxxxxxxxx";
+// Public values for deployed Supabase rooms. Leave blank for npm start locally.
+export const SUPABASE_URL = "";
+export const SUPABASE_PUBLIC_KEY = "";
+// Optional TURN relay so voice works across restrictive networks / mobile data.
+export const TURN_SERVERS = [];
