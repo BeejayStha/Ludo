@@ -43,7 +43,7 @@ function render(){
  $('result').textContent=game.lastRoll?names[game.lastRoll.player]+' rolled '+game.lastRoll.value:'';
  $('status').textContent=description(game);
  if(mode==='online'&&game.winner===null&&game.die&&!humanTurn())$('status').textContent='Waiting for '+game.players[game.player].name+' to move.';$('action').textContent=game.die?'Choose pawn':'Roll die';
- if(game.players[game.player].bot&&game.winner===null)$('turn').textContent=game.players[game.player].name+' is thinking…';
+ if(game.players[game.player].bot&&game.winner===null)$('turn').textContent='Thinking…';
  if($('scoreSheet').open)fillScore();
  updateTurnClock();scheduleLocalTimeout();planBot();
 }

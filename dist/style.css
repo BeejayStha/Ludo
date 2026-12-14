@@ -962,3 +962,23 @@ main > .card::-webkit-scrollbar {
     padding: 10px 14px !important;
   }
 }
+
+/* Controls box: constant size no matter what the text says. */
+#controls {
+  height: 128px;
+  grid-template-rows: 40px 44px 20px;
+  align-content: center;
+}
+#controls #roller,
+#controls #turn,
+#controls #result {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #controls {
+    height: auto;
+    grid-template-rows: none;
+  }
+}
