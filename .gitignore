@@ -2,3 +2,5 @@
 .env.*
 !.env.example
 .DS_Store
+Ludo-Club-Multiplayer/
+.DS_Store
