@@ -571,7 +571,7 @@ dialog button {
    iPhone PWA shell: one fixed screen, no page scroll, no zoom/bounce.
    ========================================================================== */
 html {
-  height: 100%;
+  height: var(--app-h, 100%);
   overflow: hidden;
   overscroll-behavior: none;
   background: #e5efe8;
@@ -580,7 +580,7 @@ html {
 body {
   position: fixed;
   inset: 0;
-  height: 100%;
+  height: var(--app-h, 100%);
   min-height: 0;
   margin: 0;
   display: flex;
@@ -745,7 +745,8 @@ main > .card::-webkit-scrollbar {
   margin: 0;
   gap: 6px;
   container-type: size;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto;
+  align-content: center;
 }
 .game #board {
   width: min(100%, calc(100svh - 330px)) !important;

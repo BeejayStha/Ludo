@@ -1,7 +1,7 @@
 const scope = self.registration.scope;
 const scopePath = new URL(scope).pathname;
 const prefix = "ludo-club:" + scope + ":";
-const cacheName = prefix + "multiplayer-e6dc067a395f9c";
+const cacheName = prefix + "multiplayer-d0184caba3ed4c";
 
 const assets = [
   'index.html',
@@ -37,7 +37,10 @@ const cacheAssets = assets.map((path) =>
 
 self.addEventListener("install", (e) =>
   e.waitUntil(
-    caches.open(cacheName).then((cache) => cache.addAll(cacheAssets))
+    caches
+      .open(cacheName)
+      .then((cache) => cache.addAll(cacheAssets))
+      .then(() => self.skipWaiting())
   )
 );
 

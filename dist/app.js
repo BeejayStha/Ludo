@@ -240,6 +240,15 @@ if(invited&&invited!==remembered)enter(invited);
 else if(remembered){enter(remembered);onlineCode=remembered;issue('sync');}
 else boot();
 // iPhone PWA shell: block pinch-zoom, auto-dismiss toasts, voice chat sheet.
+{
+ // Lock the app to the exact screen height and stop iOS from dragging or nudging the page.
+ const root=document.documentElement,fit=()=>root.style.setProperty('--app-h',window.innerHeight+'px');
+ fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));
+ const scrollable=n=>{for(;n&&n!==document.body;n=n.parentElement){const o=getComputedStyle(n).overflowY;if((o==='auto'||o==='scroll')&&n.scrollHeight>n.clientHeight+1)return true;}return false;};
+ document.addEventListener('touchmove',e=>{if(e.touches.length>1||!scrollable(e.target))e.preventDefault();},{passive:false});
+ const reset=()=>{scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;};
+ document.addEventListener('focusout',()=>setTimeout(reset,60));addEventListener('scroll',reset);
+}
 for(const t of ['gesturestart','gesturechange','gestureend'])document.addEventListener(t,e=>e.preventDefault());
 {
  const n=$('notice');let t;
@@ -254,4 +263,9 @@ for(const t of ['gesturestart','gesturechange','gestureend'])document.addEventLi
  // iOS needs a tap to start remote audio: surface the sheet when that prompt appears.
  new MutationObserver(()=>{if(!unlock.hidden)open(true);}).observe(unlock,{attributes:true,attributeFilter:['hidden']});
 }
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if('serviceWorker' in navigator){
+ // Pick up new deployments without re-adding the icon: take over at once, reload once, re-check on return.
+ const had=Boolean(navigator.serviceWorker.controller);let reloaded=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload();}});
+ navigator.serviceWorker.register('./sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{});})).catch(()=>{});
+}
