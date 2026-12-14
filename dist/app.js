@@ -239,4 +239,19 @@ const remembered=localStorage.getItem(roomKey),invited=new URL(location.href).se
 if(invited&&invited!==remembered)enter(invited);
 else if(remembered){enter(remembered);onlineCode=remembered;issue('sync');}
 else boot();
+// iPhone PWA shell: block pinch-zoom, auto-dismiss toasts, voice chat sheet.
+for(const t of ['gesturestart','gesturechange','gestureend'])document.addEventListener(t,e=>e.preventDefault());
+{
+ const n=$('notice');let t;
+ new MutationObserver(()=>{clearTimeout(t);if(n.textContent)t=setTimeout(()=>{n.textContent='';},5000);}).observe(n,{childList:true,characterData:true,subtree:true});
+ n.onclick=()=>{n.textContent='';};
+}
+{
+ const panel=$('voicePanel'),toggle=$('voiceToggle'),unlock=$('voiceUnlock');
+ const open=on=>{panel.classList.toggle('open',on);toggle.setAttribute('aria-expanded',String(on));};
+ toggle.onclick=()=>open(!panel.classList.contains('open'));
+ new MutationObserver(()=>{if(panel.hidden)open(false);}).observe(panel,{attributes:true,attributeFilter:['hidden']});
+ // iOS needs a tap to start remote audio: surface the sheet when that prompt appears.
+ new MutationObserver(()=>{if(!unlock.hidden)open(true);}).observe(unlock,{attributes:true,attributeFilter:['hidden']});
+}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});

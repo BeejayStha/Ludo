@@ -566,3 +566,398 @@ dialog button {
 @keyframes clock-pulse{to{box-shadow:0 0 0 3px #ff7b7330}}
 .rules-summary{padding:9px 11px;border-radius:10px;background:#f0f6f2;color:#45665b;font-size:12px;line-height:1.45}
 @media(prefers-reduced-motion:reduce){.turn-clock.urgent{animation:none}.turn-progress-track i{transition:none}}
+
+/* ==========================================================================
+   iPhone PWA shell: one fixed screen, no page scroll, no zoom/bounce.
+   ========================================================================== */
+html {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #e5efe8;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  position: fixed;
+  inset: 0;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+input,
+select {
+  -webkit-user-select: text;
+  user-select: text;
+}
+main {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 0 12px 8px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* App bar: full-bleed blue, extends under the status bar / Dynamic Island. */
+header {
+  flex: none;
+  margin: 0 -12px;
+  padding: calc(env(safe-area-inset-top) + 6px) 14px 8px;
+  background: #104989;
+  color: #fff;
+  border: 0;
+}
+header h1 {
+  font-size: 22px;
+  letter-spacing: -0.8px;
+}
+header .bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+header button {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  font-size: 14px;
+  font-weight: 650;
+  border: 1px solid #ffffff55;
+  background: #ffffff1f;
+  color: #fff;
+}
+#pause {
+  background: #ffffff1f;
+  color: #fff;
+  border: 1px solid #ffffff55;
+  padding: 0 14px;
+  min-height: 36px;
+}
+#gameNav button {
+  background: #ffffff1f;
+  color: #fff;
+  border: 1px solid #ffffff55;
+  padding: 0 14px;
+  min-height: 36px;
+}
+#voiceToggle {
+  display: none;
+  width: 36px;
+  padding: 0;
+  font-size: 17px;
+}
+body:has(#voicePanel:not([hidden])) #voiceToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#voiceToggle[aria-expanded="true"] {
+  background: #fff;
+}
+
+/* Toast instead of an in-flow paragraph, so a message never shifts layout. */
+#notice {
+  position: fixed;
+  z-index: 60;
+  left: 12px;
+  right: 12px;
+  top: calc(env(safe-area-inset-top) + 52px);
+  max-width: 560px;
+  margin: 0 auto;
+  box-shadow: 0 6px 18px #10294a40;
+}
+
+/* Menu screens: one card, vertically centred, always inside the screen. */
+main > .card {
+  width: 100%;
+  margin: auto;
+  max-height: 100%;
+  padding: 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+main > .card::-webkit-scrollbar {
+  display: none;
+}
+.card h2 {
+  margin: 0 0 10px;
+}
+.card label {
+  margin: 6px 0;
+}
+#home {
+  padding: 20px;
+}
+#home h2 {
+  margin: 12px 0 12px;
+}
+#home .homeBoard {
+  width: 64px;
+}
+#home button {
+  margin: 6px 0;
+}
+.actions {
+  margin-top: 10px;
+}
+#roster {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
+  margin: 8px 0;
+  font-size: 13px;
+}
+#roster li {
+  padding: 5px 0;
+}
+.rules-summary {
+  margin: 8px 0;
+}
+
+/* Game: header / seats + board / controls, board sized to what is left. */
+.game {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+}
+.game .table {
+  --seats: 92px;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+  gap: 6px;
+  container-type: size;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.game #board {
+  width: min(100%, calc(100svh - 330px)) !important;
+  width: min(100cqw, calc(100cqh - var(--seats))) !important;
+  justify-self: center;
+  align-self: center;
+}
+.seat {
+  font-size: 13px;
+  padding: 3px 6px;
+}
+.seat .portrait {
+  width: 28px;
+}
+
+#controls {
+  flex: none;
+  width: 100%;
+  max-width: none;
+  margin: 0 !important;
+  padding: 8px 12px !important;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas:
+    "who roll tools"
+    "info roll clock"
+    "status status status";
+  align-items: center;
+  justify-items: stretch;
+  column-gap: 10px;
+  row-gap: 2px;
+  text-align: left;
+  border-radius: 16px;
+}
+#controls #roller {
+  grid-area: who;
+  font-size: 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#controls #roll {
+  grid-area: roll;
+  justify-self: center;
+  --edge: 40px;
+  width: 84px;
+  height: 84px;
+  min-height: 0;
+  padding: 18px 0 0;
+}
+#roll:enabled::before {
+  font-size: 22px;
+  top: -3px;
+}
+#controls .roll-info {
+  grid-area: info;
+  min-width: 0;
+}
+#controls #turn {
+  font-size: 15px;
+  letter-spacing: -0.3px;
+}
+#controls #result {
+  font-size: 13px;
+  margin: 0;
+}
+#controls .reaction-dock {
+  grid-area: tools;
+  position: static;
+  justify-self: end;
+}
+#smile {
+  width: 40px;
+  height: 40px;
+  font-size: 22px;
+}
+#emojiTray {
+  top: auto;
+  bottom: 46px;
+}
+#controls #turnClock {
+  grid-area: clock;
+  width: 100%;
+  margin: 0;
+  padding: 4px 8px;
+}
+.turn-clock-top span {
+  display: none;
+}
+.turn-clock-top {
+  justify-content: center;
+}
+.turn-progress-track {
+  margin-top: 3px;
+}
+#controls #status {
+  grid-area: status;
+  min-height: 1.3em;
+  margin-top: 2px;
+  font-size: 12px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Voice chat becomes a bottom sheet opened from the header mic button. */
+.voice-panel {
+  display: none;
+  position: fixed;
+  z-index: 40;
+  left: 8px;
+  right: 8px;
+  bottom: calc(env(safe-area-inset-bottom) + 8px);
+  max-width: 584px;
+  max-height: 60%;
+  margin: 0 auto;
+  overflow-y: auto;
+  box-shadow: 0 10px 34px #10294a55;
+}
+.voice-panel.open:not([hidden]) {
+  display: block;
+}
+
+/* Short phones (iPhone SE / mini): trim the menu screens. */
+@media (max-height: 700px) {
+  #home .homeBoard,
+  .rules-summary {
+    display: none;
+  }
+  main > .card {
+    padding: 14px;
+  }
+  .card label {
+    margin: 4px 0;
+  }
+  .game .table {
+    --seats: 84px;
+  }
+}
+
+/* iPhone in landscape: board on the left, controls on the right. */
+@media (orientation: landscape) and (max-height: 540px) {
+  main {
+    padding-bottom: 4px;
+  }
+  header {
+    padding-top: calc(env(safe-area-inset-top) + 2px);
+    padding-bottom: 4px;
+  }
+  header h1 {
+    font-size: 19px;
+  }
+  header button,
+  #gameNav button,
+  #pause {
+    min-height: 32px;
+  }
+  .game {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 10px;
+    padding-top: 4px;
+  }
+  .game .table {
+    --seats: 54px;
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 3px;
+  }
+  .seat {
+    padding: 0 4px;
+  }
+  .seat .portrait {
+    width: 20px;
+  }
+  .seat > span:nth-child(2) {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 5px;
+  }
+  #controls {
+    flex: 0 0 210px;
+    width: 210px;
+    align-self: center;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "who tools"
+      "roll roll"
+      "info info"
+      "clock clock"
+      "status status";
+    text-align: center;
+  }
+  #controls #status {
+    white-space: normal;
+  }
+  #controls #turnClock {
+    width: 100%;
+  }
+  main > .card {
+    max-width: 440px;
+  }
+}
+
+/* Larger screens keep the same single-screen behaviour. */
+@media (min-width: 800px) {
+  .game {
+    display: flex;
+  }
+  #controls {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    padding: 10px 14px !important;
+  }
+}

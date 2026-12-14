@@ -67,7 +67,7 @@ for (const file of assets) {
 const version = hash.digest("hex").slice(0, 14);
 await writeFile(
   "dist/sw.js",
-  worker.replace("multiplayer-rules-1", "multiplayer-" + version),
+  worker.replace("multiplayer-rules-2", "multiplayer-" + version),
 );
 console.log(
   url

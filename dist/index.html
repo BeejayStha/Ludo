@@ -4,20 +4,25 @@
     <meta charset="utf-8" />
     <meta
       name="viewport"
-      content="width=device-width,initial-scale=1,viewport-fit=cover"
+      content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
     />
     <title>Ludo Club</title>
     <link rel="stylesheet" href="./style.css" />
     <meta name="theme-color" content="#104989" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Ludo Club" />
+    <meta name="format-detection" content="telephone=no" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
   </head>
   <body>
     <main>
       
       <header>
         <h1>Ludo Club</h1>
-        <nav id="gameNav"><button id="scoreButton">Score</button> <button id="pause" aria-label="Pause game">Pause</button></nav>
+        <div class="bar"><button id="voiceToggle" type="button" aria-label="Voice chat" aria-expanded="false">🎙</button><nav id="gameNav"><button id="scoreButton">Score</button> <button id="pause" aria-label="Pause game">Pause</button></nav></div>
       </header>
       <section id="home" class="card"><div class="homeBoard" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <h2>Play Ludo</h2><button id="friends"><strong>Play with Friends</strong><small>Private room · 2–4 players</small></button>
