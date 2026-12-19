@@ -6,9 +6,12 @@ const root = new URL("./", import.meta.url);
 
 // Load .env (if present) without overriding variables already set, e.g. by Cloudflare.
 try {
-  for (const line of (await readFile(new URL(".env", root), "utf8")).split(/\r?\n/)) {
+  for (const line of (await readFile(new URL(".env", root), "utf8")).split(
+    /\r?\n/,
+  )) {
     const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
-    if (m && !(m[1] in process.env)) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
+    if (m && !(m[1] in process.env))
+      process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
   }
 } catch {}
 
@@ -23,13 +26,22 @@ if (!assetMatch) {
 
 const assetList = assetMatch[1];
 const assets = JSON.parse(
-  assetList.replaceAll("'", '"').replace(/,\s*]/g, ']')
+  assetList.replaceAll("'", '"').replace(/,\s*]/g, "]"),
 );
 const hash = createHash("sha256");
 // Optional: TURN_URLS="turn:host:80,turns:host:443?transport=tcp" TURN_USERNAME=... TURN_CREDENTIAL=...
-const turnUrls = (process.env.TURN_URLS || "").split(",").map((u) => u.trim()).filter(Boolean);
+const turnUrls = (process.env.TURN_URLS || "")
+  .split(",")
+  .map((u) => u.trim())
+  .filter(Boolean);
 const turn = turnUrls.length
-  ? [{ urls: turnUrls, username: process.env.TURN_USERNAME || "", credential: process.env.TURN_CREDENTIAL || "" }]
+  ? [
+      {
+        urls: turnUrls,
+        username: process.env.TURN_USERNAME || "",
+        credential: process.env.TURN_CREDENTIAL || "",
+      },
+    ]
   : [];
 const url = process.env.SUPABASE_URL?.replace(/\/+$/, "");
 const key = process.env.SUPABASE_PUBLIC_KEY;

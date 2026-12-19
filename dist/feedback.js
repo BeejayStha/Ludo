@@ -1,4 +1,8 @@
-import { emojis, reactionOk } from "./supabase/functions/_shared/reactions.js";
+import {
+  emojis,
+  reactionDisplay,
+  reactionOk,
+} from "./supabase/functions/_shared/reactions.js";
 import { $, el } from "./view.js";
 import {
   preload,
@@ -16,9 +20,10 @@ export function showReaction(p, emoji) {
   if (!emojis.includes(emoji)) return;
   const seat = document.querySelector(".s" + p);
   seat.querySelector(".bubble")?.remove();
-  const b = el("span", "bubble", emoji);
+  const b = el("span", "bubble", reactionDisplay[emoji] ?? emoji);
   b.setAttribute("role", "status");
   seat.append(b);
+  playSound("react:" + emoji);
   setTimeout(() => b.remove(), 1500);
 }
 export function initFeedback(sender, send) {
@@ -48,7 +53,7 @@ export function initFeedback(sender, send) {
     $("smile").setAttribute("aria-expanded", String(!tray.hidden));
   };
   for (const emoji of emojis) {
-    const b = el("button", "", emoji);
+    const b = el("button", "", reactionDisplay[emoji] ?? emoji);
     tray.append(b);
     b.onclick = () => {
       const p = sender(),

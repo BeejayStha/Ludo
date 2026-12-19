@@ -1,3 +1,4 @@
+import { emojis } from "./supabase/functions/_shared/reactions.js";
 // Local, original board-game foley. No network service or external audio library.
 const clips = {
   roll: ["roll-1", "roll-2", "roll-3"],
@@ -5,7 +6,9 @@ const clips = {
   capture: ["capture"],
   home: ["home"],
   win: ["win"],
+  // Placeholder emoji sounds: replace the files in sounds/ to change them.
 };
+for (const id of emojis) clips["react:" + id] = ["react-" + id];
 const levels = { roll: 0.78, move: 0.65, capture: 0.8, home: 0.72, win: 0.78 };
 const bytes = new Map(),
   buffers = new Map(),
@@ -86,7 +89,7 @@ export function playSound(type) {
     const source = context.createBufferSource(),
       gain = context.createGain();
     source.buffer = buffers.get(name);
-    gain.gain.value = levels[type];
+    gain.gain.value = levels[type] ?? 0.7;
     // Slightly varied pawn impacts, but never stretch the dice or victory cue.
     if (type === "move")
       source.playbackRate.value = 0.93 + Math.random() * 0.14;

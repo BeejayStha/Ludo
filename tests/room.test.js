@@ -13,7 +13,7 @@ test('two independent HTTP sessions play a private match; stale and replayed com
  assert.equal((await req(guest,'start')).s,403);
  let r=(await req(host,'start')).r;
  assert.equal((await req(host,'rate',{rate:99})).s,403);
- const reaction={emoji:'🔥',match:r.game.id};assert.equal((await req(host,'react',reaction)).s,200);assert.equal((await req(host,'react',reaction)).s,429);
+ const reaction={emoji:'fire',match:r.game.id};assert.equal((await req(host,'react',reaction)).s,200);assert.equal((await req(host,'react',reaction)).s,429);
  for(let i=0;r.game.winner===null&&i<8000;i++){
   const g=r.game,u=g.player===0?host:guest,op=g.die?'move':'roll',params={seq:g.seq,match:g.id,pawn:legal(g)[0],id:crypto.randomUUID()};
   if(i===0){
