@@ -20,7 +20,7 @@ test("all nine WAV clips are valid, served locally and precached", async () => {
   try {
     for (const n of files) {
       const path = "sounds/" + n + ".wav";
-      assert(worker.includes("'" + path + "'"));
+      assert(worker.includes('"' + path + '"') || worker.includes("'" + path + "'"));
       const response = await fetch(
         "http://127.0.0.1:" + server.address().port + "/" + path,
       );
