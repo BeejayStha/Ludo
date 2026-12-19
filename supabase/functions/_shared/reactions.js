@@ -28,7 +28,7 @@ export const reactionDisplay = {
   pray: "Leave Me Alone",
   think: "Niggers",
 };
-export const cooldown = 1800;
+export const cooldown = 0;
 export function reactionOk(emoji, now, last) {
   return emojis.includes(emoji) && (last == null || now - last >= cooldown);
 }

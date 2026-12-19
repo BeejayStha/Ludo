@@ -13,7 +13,8 @@ const levels = { roll: 0.78, move: 0.65, capture: 0.8, home: 0.72, win: 0.78 };
 const bytes = new Map(),
   buffers = new Map(),
   active = new Set(),
-  last = new Map();
+  last = new Map(),
+  reactionSources = new Set();
 let context,
   enabled = true,
   loading;
@@ -85,6 +86,15 @@ export function playSound(type) {
   const pool = different.length ? different : choices;
   const name = pool[Math.floor(Math.random() * pool.length)];
   last.set(type, name);
+  const isReaction = type.startsWith("react:");
+  if (isReaction) {
+    for (const s of reactionSources) {
+      try {
+        s.stop();
+      } catch {}
+    }
+    reactionSources.clear();
+  }
   try {
     const source = context.createBufferSource(),
       gain = context.createGain();
@@ -96,8 +106,10 @@ export function playSound(type) {
     source.connect(gain);
     gain.connect(context.destination);
     active.add(source);
+    if (isReaction) reactionSources.add(source);
     source.onended = () => {
       active.delete(source);
+      reactionSources.delete(source);
       source.disconnect();
       gain.disconnect();
     };
