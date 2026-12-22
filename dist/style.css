@@ -1574,3 +1574,13 @@ main > .card::-webkit-scrollbar {
 .bubble {
   font-size: 16px;
 }
+
+dialog.confirm{width:min(86vw,320px);border:0;border-radius:24px;padding:26px 22px 20px;background:#fffdf6;box-shadow:0 24px 60px #102e3880;text-align:center}
+dialog.confirm::backdrop{background:#102e38b3;backdrop-filter:blur(3px)}
+dialog.confirm h2{font-size:22px;color:#183e34}
+dialog.confirm p{margin:8px 0 20px;color:var(--muted)}
+.confirmActions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.confirmActions button{border:0;border-radius:14px;padding:14px;font:inherit;font-weight:700;cursor:pointer}
+#stayBtn{background:#155d50;color:#fff}
+#leaveBtn{background:#fbe4e1;color:#b23a30}
+.confirmActions button:active{transform:scale(.97)}

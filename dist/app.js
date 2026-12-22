@@ -141,7 +141,9 @@ $('pause').onclick=()=>{
 };
 $('menu').addEventListener('close',()=>{pausedAnimations.forEach(a=>{if(a.playState==='paused')a.play();});pausedAnimations=[];if(mode!=='online'&&menuPausedAt&&game?.turnDeadline){game.turnDeadline+=Date.now()-menuPausedAt;menuPausedAt=0;save();render();}});
 $('resume').onclick=()=>$('menu').close();
-$('reset').onclick=()=>{if(confirm('Leave this match?')){$('menu').close();leave();}};
+$('reset').onclick=()=>$('confirmLeave').showModal();
+$('stayBtn').onclick=()=>$('confirmLeave').close();
+$('leaveBtn').onclick=()=>{$('confirmLeave').close();$('menu').close();leave();};
 function boot(){try{const saved=JSON.parse(localStorage.getItem(localKey));if(saved?.game){mode=saved.mode;begin(saved.game);if(game.winner!==null)openScore();return;}}catch{}screen('home');}
 let silentSync=false,waiting=false,room=null,flight=false,timer,onlineGeneration=0,seen=new Set(),lastSync=0,onlineCode='';
 const roomKey='ludo.room.v1';

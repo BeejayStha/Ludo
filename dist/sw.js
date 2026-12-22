@@ -1,7 +1,7 @@
 const scope = self.registration.scope;
 const scopePath = new URL(scope).pathname;
 const prefix = "ludo-club:" + scope + ":";
-const cacheName = prefix + "multiplayer-cefe1ec51ac0d6";
+const cacheName = prefix + "multiplayer-6824d2c838c28e";
 
 const assets = [
   "index.html",
