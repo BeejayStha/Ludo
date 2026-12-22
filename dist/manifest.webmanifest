@@ -1,6 +1,6 @@
 {
-  "name": "Ludo Club",
-  "short_name": "Ludo Club",
+  "name": "Ludo Adda",
+  "short_name": "Ludo Adda",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
